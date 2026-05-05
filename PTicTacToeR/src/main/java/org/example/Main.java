@@ -2,43 +2,33 @@ package org.example;
 
 public class Main {
 
-    // UC9 - Check Win
-    public static boolean checkWin(char[][] board, char symbol) {
+    // UC10 - Check Draw
+    public static boolean checkDraw(char[][] board) {
 
-        // Check rows and columns
+        // Traverse board to find any empty cell
         for (int i = 0; i < 3; i++) {
-            if (board[i][0] == symbol && board[i][1] == symbol && board[i][2] == symbol) {
-                return true;
+            for (int j = 0; j < 3; j++) {
+                if (board[i][j] == '-') {
+                    return false; // move still possible
+                }
             }
-            if (board[0][i] == symbol && board[1][i] == symbol && board[2][i] == symbol) {
-                return true;
-            }
         }
 
-        // Check diagonals
-        if (board[0][0] == symbol && board[1][1] == symbol && board[2][2] == symbol) {
-            return true;
-        }
-
-        if (board[0][2] == symbol && board[1][1] == symbol && board[2][0] == symbol) {
-            return true;
-        }
-
-        return false;
+        return true; // no empty cells → draw
     }
 
     public static void main(String[] args) {
 
         char[][] board = {
-                {'X', 'X', 'X'},
-                {'O', '-', 'O'},
-                {'-', '-', '-'}
+                {'X', 'O', 'X'},
+                {'X', 'O', 'O'},
+                {'O', 'X', 'X'}
         };
 
-        if (checkWin(board, 'X')) {
-            System.out.println("X wins!");
+        if (checkDraw(board)) {
+            System.out.println("It's a draw!");
         } else {
-            System.out.println("No winner yet");
+            System.out.println("Game still in progress");
         }
     }
 }
