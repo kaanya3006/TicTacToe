@@ -1,119 +1,114 @@
 package org.example;
 import java.util.Scanner;
-
 public class Main {
 
-    // 1. Compare using charAt()
-    public static boolean compareStrings(String s1, String s2) {
-        if (s1.length() != s2.length()) return false;
-
-        for (int i = 0; i < s1.length(); i++) {
-            if (s1.charAt(i) != s2.charAt(i)) {
-                return false;
+    // 1. Find length without using length()
+    public static int findLength(String text) {
+        int count = 0;
+        try {
+            while (true) {
+                text.charAt(count);
+                count++;
             }
+        } catch (Exception e) {
+            // exception occurs when index goes out of bounds
         }
-        return true;
+        return count;
     }
 
-    // 2. Create substring using charAt()
-    public static String createSubstring(String text, int start, int end) {
-        String result = "";
-        for (int i = start; i < end; i++) {
-            result += text.charAt(i);
+    // Count words (based on spaces)
+    public static int countWords(String text) {
+        int count = 1; // at least one word
+        for (int i = 0; i < findLength(text); i++) {
+            if (text.charAt(i) == ' ') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // 2. Split using charAt()
+    public static String[] splitText(String text) {
+        int len = findLength(text);
+        int words = countWords(text);
+
+        int[] spaceIndex = new int[words + 1];
+        spaceIndex[0] = -1;
+        int k = 1;
+
+        for (int i = 0; i < len; i++) {
+            if (text.charAt(i) == ' ') {
+                spaceIndex[k++] = i;
+            }
+        }
+        spaceIndex[k] = len;
+
+        String[] result = new String[words];
+
+        for (int i = 0; i < words; i++) {
+            String temp = "";
+            for (int j = spaceIndex[i] + 1; j < spaceIndex[i + 1]; j++) {
+                temp += text.charAt(j);
+            }
+            result[i] = temp;
         }
         return result;
     }
 
-    // 3. Return char array without using toCharArray()
-    public static char[] getCharArray(String text) {
-        char[] arr = new char[text.length()];
-        for (int i = 0; i < text.length(); i++) {
-            arr[i] = text.charAt(i);
-        }
-        return arr;
-    }
-
-    // Compare two char arrays
-    public static boolean compareArrays(char[] a, char[] b) {
+    // Compare two string arrays
+    public static boolean compareArrays(String[] a, String[] b) {
         if (a.length != b.length) return false;
 
         for (int i = 0; i < a.length; i++) {
-            if (a[i] != b[i]) return false;
+            if (!a[i].equals(b[i])) return false;
         }
         return true;
     }
 
-    // 4. Method to generate NullPointerException
-    public static void generateException() {
-        String text = null;
-        System.out.println(text.length()); // Exception here
-    }
+    // 3.Create 2D array (word + length)
+    public static String[][] wordWithLength(String[] words) {
+        String[][] result = new String[words.length][2];
 
-    // Method to handle NullPointerException
-    public static void handleException() {
-        try {
-            String text = null;
-            System.out.println(text.length());
-        } catch (NullPointerException e) {
-            System.out.println("Exception handled: " + e);
+        for (int i = 0; i < words.length; i++) {
+            result[i][0] = words[i];
+            result[i][1] = String.valueOf(findLength(words[i]));
         }
+        return result;
     }
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
 
-        // --------- Program 1 ---------
-        System.out.print("Enter first string: ");
-        String s1 = sc.next();
+        // -------- Program 1 --------
+        System.out.print("Enter a string: ");
+        String text1 = sc.next();
 
-        System.out.print("Enter second string: ");
-        String s2 = sc.next();
+        int len1 = findLength(text1);
+        int len2 = text1.length();
 
-        boolean result1 = compareStrings(s1, s2);
-        boolean result2 = s1.equals(s2);
+        System.out.println("Length (without method): " + len1);
+        System.out.println("Length (built-in): " + len2);
 
-        System.out.println("Using charAt(): " + result1);
-        System.out.println("Using equals(): " + result2);
+        // -------- Program 2 --------
+        sc.nextLine(); // clear buffer
+        System.out.print("\nEnter a sentence: ");
+        String sentence = sc.nextLine();
 
-        // --------- Program 2 ---------
-        System.out.print("\nEnter a string: ");
-        String text = sc.next();
+        String[] customSplit = splitText(sentence);
+        String[] builtInSplit = sentence.split(" ");
 
-        System.out.print("Enter start index: ");
-        int start = sc.nextInt();
+        System.out.println("Arrays equal: " + compareArrays(customSplit, builtInSplit));
 
-        System.out.print("Enter end index: ");
-        int end = sc.nextInt();
+        // -------- Program 3 --------
+        String[][] table = wordWithLength(customSplit);
 
-        String sub1 = createSubstring(text, start, end);
-        String sub2 = text.substring(start, end);
-
-        System.out.println("Using charAt(): " + sub1);
-        System.out.println("Using substring(): " + sub2);
-        System.out.println("Are equal: " + compareStrings(sub1, sub2));
-
-        // --------- Program 3 ---------
-        System.out.print("\nEnter string for char array: ");
-        String arrText = sc.next();
-
-        char[] arr1 = getCharArray(arrText);
-        char[] arr2 = arrText.toCharArray();
-
-        System.out.println("Arrays equal: " + compareArrays(arr1, arr2));
-
-        // --------- Program 4 ---------
-        System.out.println("\nGenerating Exception:");
-        try {
-            generateException();
-        } catch (Exception e) {
-            System.out.println("Caught in main: " + e);
+        System.out.println("\nWord\tLength");
+        for (int i = 0; i < table.length; i++) {
+            int length = Integer.parseInt(table[i][1]);
+            System.out.println(table[i][0] + "\t" + length);
         }
-
-        System.out.println("Handling Exception:");
-        handleException();
 
         sc.close();
     }
 }
-
