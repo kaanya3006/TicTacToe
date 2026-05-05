@@ -1,24 +1,45 @@
 package org.example;
-import java.util.Scanner;
+
 public class Main {
-        //UC4
-        // Method to convert slot to row and column
-        public static int[] convertSlot(int slot) {
 
-            int row = (slot - 1) / 3;
-            int col = (slot - 1) % 3;
+    // UC5 - Validate Move
+    public static boolean isValidMove(char[][] board, int row, int col) {
 
-            return new int[]{row, col}; // return both values
+        // Null check
+        if (board == null) {
+            return false;
         }
 
-        public static void main(String[] args) {
+        // Boundary check (dynamic)
+        if (row < 0 || row >= board.length || col < 0 || col >= board[0].length) {
+            System.out.println("Out of bounds!");
+            return false;
+        }
 
-            int slot = 5; // Example input
+        // Cell check
+        if (board[row][col] != '-') {
+            System.out.println("Cell already occupied!");
+            return false;
+        }
 
-            int[] position = convertSlot(slot);
+        return true;
+    }
 
-            System.out.println("Slot: " + slot);
-            System.out.println("Row: " + position[0]);
-            System.out.println("Column: " + position[1]);
+    public static void main(String[] args) {
+
+        char[][] board = {
+                {'X', '-', 'O'},
+                {'-', 'X', '-'},
+                {'-', '-', 'O'}
+        };
+
+        int row = 1;
+        int col = 1;
+
+        if (isValidMove(board, row, col)) {
+            System.out.println("Move accepted");
+        } else {
+            System.out.println("Invalid move, try again");
         }
     }
+}
