@@ -2,7 +2,49 @@ package org.example;
 import java.util.Scanner;
 public class Main {
 
-    // 1. Find length without using length()
+    // ----------- BMI METHODS -----------
+
+    // Calculate BMI + Status for one person
+    public static String[] calculateBMI(double weight, double heightCm) {
+        double heightM = heightCm / 100.0;
+        double bmi = weight / (heightM * heightM);
+
+        String status;
+        if (bmi < 18.5) status = "Underweight";
+        else if (bmi < 25) status = "Normal";
+        else if (bmi < 30) status = "Overweight";
+        else status = "Obese";
+
+        return new String[]{
+                String.valueOf(heightCm),
+                String.valueOf(weight),
+                String.format("%.2f", bmi),
+                status
+        };
+    }
+
+    // Process all persons
+    public static String[][] processBMI(double[][] data) {
+        String[][] result = new String[data.length][4];
+
+        for (int i = 0; i < data.length; i++) {
+            result[i] = calculateBMI(data[i][0], data[i][1]);
+        }
+        return result;
+    }
+
+    // Display table
+    public static void displayBMI(String[][] table) {
+        System.out.println("\nHeight(cm)\tWeight(kg)\tBMI\tStatus");
+        for (int i = 0; i < table.length; i++) {
+            System.out.println(table[i][0] + "\t\t" + table[i][1] + "\t\t" +
+                    table[i][2] + "\t" + table[i][3]);
+        }
+    }
+
+    // ----------- STRING METHODS -----------
+
+    // Length without length()
     public static int findLength(String text) {
         int count = 0;
         try {
@@ -11,102 +53,94 @@ public class Main {
                 count++;
             }
         } catch (Exception e) {
-            // exception occurs when index goes out of bounds
         }
         return count;
     }
 
-    // Count words (based on spaces)
-    public static int countWords(String text) {
-        int count = 1; // at least one word
-        for (int i = 0; i < findLength(text); i++) {
-            if (text.charAt(i) == ' ') {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    // 2. Split using charAt()
-    public static String[] splitText(String text) {
+    // Unique characters
+    public static char[] uniqueChars(String text) {
         int len = findLength(text);
-        int words = countWords(text);
-
-        int[] spaceIndex = new int[words + 1];
-        spaceIndex[0] = -1;
-        int k = 1;
+        char[] temp = new char[len];
+        int k = 0;
 
         for (int i = 0; i < len; i++) {
-            if (text.charAt(i) == ' ') {
-                spaceIndex[k++] = i;
+            char ch = text.charAt(i);
+            boolean isUnique = true;
+
+            for (int j = 0; j < i; j++) {
+                if (text.charAt(j) == ch) {
+                    isUnique = false;
+                    break;
+                }
+            }
+
+            if (isUnique) {
+                temp[k++] = ch;
             }
         }
-        spaceIndex[k] = len;
 
-        String[] result = new String[words];
-
-        for (int i = 0; i < words; i++) {
-            String temp = "";
-            for (int j = spaceIndex[i] + 1; j < spaceIndex[i + 1]; j++) {
-                temp += text.charAt(j);
-            }
-            result[i] = temp;
+        char[] result = new char[k];
+        for (int i = 0; i < k; i++) {
+            result[i] = temp[i];
         }
         return result;
     }
 
-    // Compare two string arrays
-    public static boolean compareArrays(String[] a, String[] b) {
-        if (a.length != b.length) return false;
+    // First non-repeating character
+    public static char firstNonRepeating(String text) {
+        int[] freq = new int[256];
+        int len = findLength(text);
 
-        for (int i = 0; i < a.length; i++) {
-            if (!a[i].equals(b[i])) return false;
+        for (int i = 0; i < len; i++) {
+            freq[text.charAt(i)]++;
         }
-        return true;
+
+        for (int i = 0; i < len; i++) {
+            if (freq[text.charAt(i)] == 1) {
+                return text.charAt(i);
+            }
+        }
+        return '\0';
     }
 
-    // 3.Create 2D array (word + length)
-    public static String[][] wordWithLength(String[] words) {
-        String[][] result = new String[words.length][2];
-
-        for (int i = 0; i < words.length; i++) {
-            result[i][0] = words[i];
-            result[i][1] = String.valueOf(findLength(words[i]));
-        }
-        return result;
-    }
+    // ----------- MAIN -----------
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
 
-        // -------- Program 1 --------
-        System.out.print("Enter a string: ");
-        String text1 = sc.next();
+        // -------- BMI PART --------
+        double[][] data = new double[10][2];
 
-        int len1 = findLength(text1);
-        int len2 = text1.length();
+        for (int i = 0; i < 10; i++) {
+            System.out.print("Enter weight (kg) for person " + (i + 1) + ": ");
+            data[i][0] = sc.nextDouble();
 
-        System.out.println("Length (without method): " + len1);
-        System.out.println("Length (built-in): " + len2);
+            System.out.print("Enter height (cm) for person " + (i + 1) + ": ");
+            data[i][1] = sc.nextDouble();
+        }
 
-        // -------- Program 2 --------
+        String[][] bmiResult = processBMI(data);
+        displayBMI(bmiResult);
+
+        // -------- STRING PART --------
         sc.nextLine(); // clear buffer
-        System.out.print("\nEnter a sentence: ");
-        String sentence = sc.nextLine();
+        System.out.print("\nEnter a string: ");
+        String text = sc.nextLine();
 
-        String[] customSplit = splitText(sentence);
-        String[] builtInSplit = sentence.split(" ");
+        // Unique characters
+        char[] unique = uniqueChars(text);
+        System.out.print("Unique characters: ");
+        for (char c : unique) {
+            System.out.print(c + " ");
+        }
 
-        System.out.println("Arrays equal: " + compareArrays(customSplit, builtInSplit));
-
-        // -------- Program 3 --------
-        String[][] table = wordWithLength(customSplit);
-
-        System.out.println("\nWord\tLength");
-        for (int i = 0; i < table.length; i++) {
-            int length = Integer.parseInt(table[i][1]);
-            System.out.println(table[i][0] + "\t" + length);
+        // First non-repeating
+        char result = firstNonRepeating(text);
+        if (result != '\0') {
+            System.out.println("\nFirst non-repeating character: " + result);
+        } else {
+            System.out.println("\nNo non-repeating character found");
         }
 
         sc.close();
