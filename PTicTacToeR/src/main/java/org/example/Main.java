@@ -1,26 +1,35 @@
 package org.example;
+import java.util.Random;
 public class Main {
 
     public static void main(String[] args) {
+        // UC2
+        // Step 1: Create Random object
+        Random rand = new Random();
 
-        // Step 1: Create a 3x3 board using 2D array
-        char[][] board = new char[3][3];
+        // Step 2: Generate random number (0 or 1)
+        int toss = rand.nextInt(2); // 0 or 1
 
-        // Step 2: Initialize the board with '-'
-        for (int i = 0; i < 3; i++) {           // Outer loop → rows
-            for (int j = 0; j < 3; j++) {       // Inner loop → columns
-                board[i][j] = '-';
-            }
+        // Step 3: Game state variables
+        String currentPlayer;
+        char player1Symbol;
+        char player2Symbol;
+
+        // Step 4: Conditional logic based on toss
+        if (toss == 0) {
+            currentPlayer = "Player 1";
+            player1Symbol = 'X';
+            player2Symbol = 'O';
+        } else {
+            currentPlayer = "Player 2";
+            player1Symbol = 'O';
+            player2Symbol = 'X';
         }
 
-        // Step 3: Print the board
-        System.out.println("Initial Tic-Tac-Toe Board:");
-
-        for (int i = 0; i < 3; i++) {           // Loop through rows
-            for (int j = 0; j < 3; j++) {       // Loop through columns
-                System.out.print(board[i][j] + " ");
-            }
-            System.out.println();               // Move to next line after each row
-        }
+        // Step 5: Display results
+        System.out.println("Toss Result: " + (toss == 0 ? "Player 1 starts" : "Player 2 starts"));
+        System.out.println("Player 1 Symbol: " + player1Symbol);
+        System.out.println("Player 2 Symbol: " + player2Symbol);
+        System.out.println("Current Player: " + currentPlayer);
     }
 }
