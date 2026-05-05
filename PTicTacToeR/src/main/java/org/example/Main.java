@@ -1,17 +1,26 @@
 package org.example;
-
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+    public static void main(String[] args) {
+
+        // Step 1: Create a 3x3 board using 2D array
+        char[][] board = new char[3][3];
+
+        // Step 2: Initialize the board with '-'
+        for (int i = 0; i < 3; i++) {           // Outer loop → rows
+            for (int j = 0; j < 3; j++) {       // Inner loop → columns
+                board[i][j] = '-';
+            }
+        }
+
+        // Step 3: Print the board
+        System.out.println("Initial Tic-Tac-Toe Board:");
+
+        for (int i = 0; i < 3; i++) {           // Loop through rows
+            for (int j = 0; j < 3; j++) {       // Loop through columns
+                System.out.print(board[i][j] + " ");
+            }
+            System.out.println();               // Move to next line after each row
         }
     }
 }
