@@ -1,65 +1,112 @@
 package org.example;
 
 import java.util.Random;
+import java.util.Scanner;
 
 public class Main {
 
-    // Reuse from UC5
+    // UC5
     public static boolean isValidMove(char[][] board, int row, int col) {
-        if (row < 0 || row >= board.length || col < 0 || col >= board[0].length) {
-            return false;
-        }
-        return board[row][col] == '-';
+        return row >= 0 && row < 3 && col >= 0 && col < 3 && board[row][col] == '-';
     }
 
-    // Reuse from UC4
+    // UC4
     public static int[] convertSlot(int slot) {
-        int row = (slot - 1) / 3;
-        int col = (slot - 1) % 3;
-        return new int[]{row, col};
+        return new int[]{(slot - 1) / 3, (slot - 1) % 3};
     }
 
-    // Reuse from UC6
+    // UC6
     public static void placeMove(char[][] board, int row, int col, char symbol) {
         board[row][col] = symbol;
     }
 
-    // UC7 - Computer move
+    // Print board
+    public static void printBoard(char[][] board) {
+        for (char[] row : board) {
+            for (char cell : row) {
+                System.out.print(cell + " ");
+            }
+            System.out.println();
+        }
+    }
+
+    // Check win
+    public static boolean checkWin(char[][] b, char s) {
+        for (int i = 0; i < 3; i++) {
+            if (b[i][0] == s && b[i][1] == s && b[i][2] == s) return true;
+            if (b[0][i] == s && b[1][i] == s && b[2][i] == s) return true;
+        }
+        return (b[0][0] == s && b[1][1] == s && b[2][2] == s) ||
+                (b[0][2] == s && b[1][1] == s && b[2][0] == s);
+    }
+
+    // Check draw
+    public static boolean checkDraw(char[][] board) {
+        for (char[] row : board)
+            for (char cell : row)
+                if (cell == '-') return false;
+        return true;
+    }
+
+    // UC7
     public static void computerMove(char[][] board, char symbol) {
         Random rand = new Random();
-        int slot;
-        int row, col;
-
         while (true) {
-            slot = rand.nextInt(9) + 1; // 1–9
+            int slot = rand.nextInt(9) + 1;
             int[] pos = convertSlot(slot);
-            row = pos[0];
-            col = pos[1];
-
-            if (isValidMove(board, row, col)) {
-                placeMove(board, row, col, symbol);
-                System.out.println("Computer chose slot: " + slot);
+            if (isValidMove(board, pos[0], pos[1])) {
+                placeMove(board, pos[0], pos[1], symbol);
+                System.out.println("Computer chose: " + slot);
                 break;
             }
         }
     }
 
     public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
 
         char[][] board = {
-                {'X', '-', 'O'},
                 {'-', '-', '-'},
-                {'-', '-', 'X'}
+                {'-', '-', '-'},
+                {'-', '-', '-'}
         };
 
-        computerMove(board, 'O');
+        char currentPlayer = 'X';
+        boolean gameOver = false;
 
-        // print updated board
-        for (int i = 0; i < board.length; i++) {
-            for (int j = 0; j < board[i].length; j++) {
-                System.out.print(board[i][j] + " ");
+        while (!gameOver) {
+
+            printBoard(board);
+
+            if (currentPlayer == 'X') {
+                System.out.print("Enter slot (1-9): ");
+                int slot = sc.nextInt();
+                int[] pos = convertSlot(slot);
+
+                if (isValidMove(board, pos[0], pos[1])) {
+                    placeMove(board, pos[0], pos[1], 'X');
+                } else {
+                    System.out.println("Invalid move!");
+                    continue;
+                }
+
+            } else {
+                computerMove(board, 'O');
             }
-            System.out.println();
+
+            // Check win/draw
+            if (checkWin(board, currentPlayer)) {
+                printBoard(board);
+                System.out.println(currentPlayer + " wins!");
+                gameOver = true;
+            } else if (checkDraw(board)) {
+                printBoard(board);
+                System.out.println("It's a draw!");
+                gameOver = true;
+            }
+
+            // Switch turn
+            currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
         }
     }
 }
